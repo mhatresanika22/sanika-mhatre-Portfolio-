@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sanika Mhatre — Full Stack Developer</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #03030a;
+      --surface: #08081a;
+      --dim: #1e1e3a;
+      --border: rgba(255,255,255,0.05);
+      --cyan: #00e5ff;
+      --violet: #8b5cf6;
+      --pink: #f43f8e;
+      --green: #00ff9d;
+      --text: #dde1f0;
+      --muted: #4a4a6a;
+      --mono: 'JetBrains Mono', monospace;
+      --display: 'Syne', sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--display); overflow-x: hidden; }
+
+    /* ── CURSOR (desktop only) ── */
+    #cursor, #cursor-ring { display: none; pointer-events: none; }
+    @media (pointer: fine) {
+      body { cursor: none; }
+      #cursor { display: block; width: 8px; height: 8px; background: var(--cyan); border-radius: 50%; position: fixed; z-index: 9999; transform: translate(-50%,-50%); box-shadow: 0 0 12px var(--cyan); }
+      #cursor-ring { display: block; width: 32px; height: 32px; border: 1px solid rgba(0,229,255,0.35); border-radius: 50%; position: fixed; z-index: 9998; transform: translate(-50%,-50%); }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      padding: 18px 60px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(3,3,10,0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-family: var(--mono); font-size: 13px; letter-spacing: 2px; color: var(--cyan); white-space: nowrap; }
+    .logo span { color: var(--muted); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-hire { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; padding: 9px 18px; border: 1px solid var(--cyan); color: var(--cyan); text-decoration: none; transition: all 0.2s; white-space: nowrap; }
+    .nav-hire:hover { background: var(--cyan); color: var(--bg); }
+
+    /* hamburger */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; z-index: 210; }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--cyan); transition: all 0.3s; }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* mobile nav drawer */
+    .mobile-menu {
+      display: none; position: fixed; inset: 0; z-index: 190;
+      background: rgba(3,3,10,0.98); backdrop-filter: blur(20px);
+      flex-direction: column; align-items: center; justify-content: center; gap: 32px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-family: var(--mono); font-size: 18px; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .mobile-menu a:hover, .mobile-menu a:active { color: var(--cyan); }
+    .mobile-menu .m-hire { border: 1px solid var(--cyan); color: var(--cyan); padding: 14px 32px; margin-top: 8px; }
+
+    /* ── HERO ── */
+    #hero { min-height: 100vh; display: flex; align-items: center; padding: 100px 10vw 80px; position: relative; overflow: hidden; }
+    #hero-canvas { position: absolute; inset: 0; z-index: 0; }
+    .hero-grid {
+      position: absolute; inset: 0; z-index: 1;
+      background-image: linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 860px; width: 100%; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--dim); padding: 6px 14px; margin-bottom: 24px;
+      font-family: var(--mono); font-size: 10px; letter-spacing: 3px; color: var(--green); text-transform: uppercase;
+      opacity: 0; animation: fadeUp 0.7s 0.2s forwards;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(0,255,157,0.5);}50%{box-shadow:0 0 0 6px rgba(0,255,157,0);} }
+    .hero-title { font-size: clamp(44px, 8vw, 98px); font-weight: 800; line-height: 0.93; letter-spacing: -2px; margin-bottom: 28px; opacity: 0; animation: fadeUp 0.7s 0.4s forwards; }
+    .hero-title .grad { background: linear-gradient(120deg, var(--cyan) 0%, var(--violet) 55%, var(--pink) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-title .dim { color: var(--muted); }
+    .hero-desc { font-family: var(--mono); font-size: 13px; color: var(--muted); line-height: 1.85; max-width: 480px; margin-bottom: 36px; opacity: 0; animation: fadeUp 0.7s 0.6s forwards; }
+    .hero-desc .hl { color: var(--cyan); }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; opacity: 0; animation: fadeUp 0.7s 0.8s forwards; }
+    .btn { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 13px 26px; text-decoration: none; transition: all 0.25s; display: inline-block; border: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: var(--bg); font-weight: 700; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,229,255,0.25); opacity: 0.9; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--dim); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); transform: translateY(-2px); }
+    .hero-tags { position: relative; z-index: 2; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 36px; opacity: 0; animation: fadeUp 0.7s 1.0s forwards; }
+    .tech-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); border: 1px solid var(--dim); padding: 5px 10px; }
+
+    /* ── ABOUT ── */
+    #about { padding: 120px 10vw; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    #about-canvas { width: 100%; aspect-ratio: 1; display: block; }
+    .section-tag { font-family: var(--mono); font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; }
+    .section-title { font-size: clamp(34px, 4.5vw, 58px); font-weight: 800; letter-spacing: -2px; line-height: 1.05; margin-bottom: 20px; }
+    .section-body { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.9; margin-bottom: 28px; }
+    .code-block { background: var(--surface); border: 1px solid var(--dim); padding: 18px 20px; font-family: var(--mono); font-size: 11px; line-height: 1.8; color: var(--muted); margin-bottom: 32px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    .kw{color:var(--violet);} .fn{color:var(--cyan);} .str{color:var(--green);} .cm{opacity:.42;}
+    .stats-row { display: flex; gap: 32px; flex-wrap: wrap; }
+    .stat-n { font-size: 40px; font-weight: 800; letter-spacing: -2px; color: var(--cyan); }
+    .stat-l { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+
+    /* ── EXPERIENCE ── */
+    #experience { padding: 120px 10vw; }
+    .exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--dim); margin-top: 48px; }
+    .exp-card { background: var(--bg); padding: 32px; position: relative; overflow: hidden; transition: background 0.3s; }
+    .exp-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: linear-gradient(90deg, var(--cyan), var(--violet)); transform: scaleX(0); transition: transform 0.4s; transform-origin: left; }
+    .exp-card:hover::before { transform: scaleX(1); }
+    .exp-company { font-family: var(--mono); font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    .exp-role { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 5px; }
+    .exp-period { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 16px; }
+    .exp-bullets { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .exp-bullets li { font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.65; padding-left: 16px; position: relative; }
+    .exp-bullets li::before { content: '→'; position: absolute; left: 0; color: var(--violet); font-size: 10px; }
+
+    /* ── PROJECTS ── */
+    #projects { padding: 120px 10vw; }
+    .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; flex-wrap: wrap; gap: 16px; }
+    .proj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--dim); }
+    .proj-card { background: var(--bg); position: relative; overflow: hidden; aspect-ratio: 3/4; }
+    .proj-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .proj-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(3,3,10,0.97) 55%, transparent);
+      padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px;
+      transition: background 0.3s;
+    }
+    .proj-num { position: absolute; top: 14px; right: 14px; font-family: var(--mono); font-size: 9px; letter-spacing: 2px; color: var(--muted); }
+    .proj-stack { display: flex; gap: 5px; flex-wrap: wrap; }
+    .proj-tag { font-family: var(--mono); font-size: 7px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--cyan); border: 1px solid rgba(0,229,255,0.2); padding: 3px 7px; }
+    .proj-name { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+    .proj-desc { font-family: var(--mono); font-size: 10px; color: var(--muted); line-height: 1.65; }
+
+    /* ── DEMO BUTTON ── */
+    .proj-demo {
+      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+      font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+      background: var(--cyan); color: var(--bg); font-weight: 700;
+      padding: 7px 14px; text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+      margin-top: 2px;
+    }
+    .proj-demo:hover { background: #fff; transform: translateY(-1px); }
+    .proj-demo svg { width: 10px; height: 10px; fill: none; stroke: var(--bg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ── SKILLS ── */
+    #skills { padding: 120px 10vw; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 80px; align-items: start; }
+    #skills-canvas { width: 100%; aspect-ratio: 1; display: block; }
+    .skills-cats { display: flex; flex-direction: column; gap: 32px; }
+    .skill-cat-title { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--violet); margin-bottom: 14px; }
+    .skill-bars { display: flex; flex-direction: column; gap: 12px; }
+    .skill-row { display: flex; align-items: center; gap: 10px; }
+    .skill-name { font-family: var(--mono); font-size: 11px; color: var(--text); min-width: 140px; }
+    .skill-track { flex: 1; height: 2px; background: var(--dim); position: relative; overflow: hidden; min-width: 60px; }
+    .skill-fill { position: absolute; top: 0; left: 0; height: 100%; background: linear-gradient(90deg, var(--violet), var(--cyan)); width: 0; transition: width 1.5s cubic-bezier(0.16,1,0.3,1); }
+    .skill-pct { font-family: var(--mono); font-size: 10px; color: var(--muted); min-width: 32px; text-align: right; }
+
+    /* ── CERTS ── */
+    #certs { padding: 100px 10vw; }
+    .certs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--dim); margin-top: 48px; }
+    .cert-card { background: var(--bg); padding: 24px; transition: background 0.3s; }
+    .cert-card:hover { background: var(--surface); }
+    .cert-issuer { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--violet); margin-bottom: 8px; }
+    .cert-name { font-size: 14px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.3; margin-bottom: 6px; }
+    .cert-year { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+    /* ── CONTACT ── */
+    #contact { padding: 120px 10vw; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; position: relative; overflow: hidden; }
+    #contact-canvas { position: absolute; inset: 0; z-index: 0; opacity: 0.5; }
+    .contact-left, .contact-right { position: relative; z-index: 2; }
+    .contact-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .c-link { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); text-decoration: none; border: 1px solid var(--dim); padding: 10px 16px; transition: all 0.2s; }
+    .c-link:hover, .c-link:active { color: var(--cyan); border-color: var(--cyan); }
+    .contact-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-label { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 7px; }
+    .form-input, .form-textarea { width: 100%; background: var(--surface); border: 1px solid var(--dim); padding: 13px 15px; font-family: var(--mono); font-size: 12px; color: var(--text); outline: none; transition: border-color 0.2s; -webkit-appearance: none; border-radius: 0; }
+    .form-input:focus, .form-textarea:focus { border-color: var(--cyan); }
+    .form-textarea { min-height: 110px; resize: vertical; }
+    .btn-submit { align-self: flex-start; width: auto; }
+
+    /* ── FOOTER ── */
+    footer { padding: 24px 60px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+    footer p { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--muted); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--cyan); }
+    .divider { height: 1px; background: var(--border); }
+
+    /* ── REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);} }
+
+    /* ═══════════════════════════════════════
+       TABLET  (max-width: 1024px)
+    ═══════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      nav { padding: 16px 32px; }
+      .nav-links { gap: 22px; }
+      #about { gap: 50px; }
+      #skills { gap: 50px; }
+      .proj-grid { grid-template-columns: repeat(2, 1fr); }
+      .certs-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ═══════════════════════════════════════
+       MOBILE NAV  (max-width: 768px)
+    ═══════════════════════════════════════ */
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links, .nav-hire { display: none; }
+      .hamburger { display: flex; }
+
+      #hero { padding: 90px 6vw 60px; min-height: 100svh; }
+      .hero-title { letter-spacing: -1.5px; margin-bottom: 20px; }
+      .hero-desc { font-size: 12px; margin-bottom: 28px; max-width: 100%; }
+      .hero-actions { gap: 10px; }
+      .btn { padding: 12px 20px; font-size: 10px; }
+      .hero-tags { margin-top: 28px; gap: 6px; }
+      .tech-tag { font-size: 8px; padding: 4px 8px; }
+
+      #about { grid-template-columns: 1fr; padding: 80px 6vw; gap: 40px; }
+      #about-canvas { max-width: 320px; margin: 0 auto; }
+
+      #experience { padding: 80px 6vw; }
+      .exp-grid { grid-template-columns: 1fr; }
+      .exp-card { padding: 24px; }
+      .exp-role { font-size: 18px; }
+
+      #projects { padding: 80px 6vw; }
+      .proj-grid { grid-template-columns: 1fr 1fr; }
+
+      #skills { grid-template-columns: 1fr; padding: 80px 6vw; gap: 40px; }
+      #skills-canvas { max-width: 300px; margin: 0 auto; order: -1; }
+      .skill-name { min-width: 120px; font-size: 10px; }
+
+      #certs { padding: 80px 6vw; }
+      .certs-grid { grid-template-columns: 1fr 1fr; }
+
+      #contact { grid-template-columns: 1fr; padding: 80px 6vw; gap: 48px; }
+
+      footer { padding: 20px 6vw; flex-direction: column; text-align: center; gap: 10px; }
+
+      .stats-row { gap: 20px; }
+      .stat-n { font-size: 36px; }
+    }
+
+    /* ═══════════════════════════════════════
+       SMALL MOBILE  (max-width: 480px)
+    ═══════════════════════════════════════ */
+    @media (max-width: 480px) {
+      .hero-badge { font-size: 8px; letter-spacing: 2px; padding: 5px 10px; }
+      .hero-title { font-size: clamp(38px, 11vw, 56px); }
+      .hero-actions { flex-direction: column; align-items: flex-start; }
+      .btn { width: 100%; text-align: center; }
+
+      .proj-grid { grid-template-columns: 1fr; }
+      .certs-grid { grid-template-columns: 1fr; }
+
+      .section-title { letter-spacing: -1px; }
+      .code-block { font-size: 10px; padding: 14px 14px; }
+
+      .exp-bullets li { font-size: 10.5px; }
+      .contact-links { flex-direction: column; }
+      .c-link { text-align: center; }
+
+      .stats-row { gap: 16px; }
+      .stat-n { font-size: 32px; }
+      .stat-l { font-size: 8px; }
+
+      footer { padding: 16px 6vw; }
+      .footer-links { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#about" class="m-link">About</a>
+  <a href="#experience" class="m-link">Experience</a>
+  <a href="#projects" class="m-link">Projects</a>
+  <a href="#skills" class="m-link">Skills</a>
+  <a href="#certs" class="m-link">Certs</a>
+  <a href="#contact" class="m-hire m-link">Hire Me</a>
+</div>
+
+<nav>
+  <div class="logo">&lt;<span>sanika</span>.dev /&gt;</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="mailto:mhatresuru74@gmail.com" class="nav-hire">Hire Me</a>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+
+    <h1 class="hero-title">
+      Sanika<br/>
+      <span class="grad">Mhatre</span><br/>
+      <span class="dim">Full Stack Dev</span>
+    </h1>
+    <p class="hero-desc">
+      Building <span class="hl">scalable, user-centric</span> web applications with Angular, Java &amp; Spring Boot. Frontend–backend integration, clean architecture, RESTful APIs — all from Pune 🇮🇳
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-primary">View My Work</a>
+      <a href="mailto:mhatresuru74@gmail.com" class="btn btn-ghost">Get In Touch</a>
+    </div>
+    <div class="hero-tags">
+        <span class="tech-tag">THREEJS</span>
+      <span class="tech-tag">Angular</span>
+      <span class="tech-tag">Spring Boot</span>
+      <span class="tech-tag">Java</span>
+      <span class="tech-tag">React</span>
+      <span class="tech-tag">MySQL</span>
+      <span class="tech-tag">Python</span>
+        <span class="tech-tag">Git & Github</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <canvas id="about-canvas"></canvas>
+  <div>
+    <div class="section-tag reveal">01 — About Me</div>
+    <h2 class="section-title reveal">Results-driven.<br/>Detail-oriented.</h2>
+    <p class="section-body reveal">I'm a Full Stack Developer from Pune, Maharashtra with hands-on experience in Angular, Java, Spring Boot, and Python Django. I love building applications that are fast, maintainable, and a joy to use.</p>
+    <div class="code-block reveal"><span class="cm">// sanika.config.ts</span>
+<span class="kw">const</span> developer = {
+  name: <span class="str">"Sanika Mhatre"</span>,
+  role: <span class="str">"Full Stack Developer"</span>,
+  stack: [<span class="str">"Angular"</span>, <span class="str">"Spring Boot"</span>, <span class="str">"Java"</span>, <span class="str">"React"</span>, <span class="str">"MySQL"</span>, <span class="str">"Python"</span>, <span class="str">"Three.js"</span>,<span class="str">"javascript and jdbc</span>, <span class="str">"Django"</span>, <span class="str">"Git & Github"</span>, <span class="str">"Hibernate"</span>],
+  location: <span class="str">"Pune, India"</span>,
+  cgpa: <span class="fn">8.39</span>,
+  available: <span class="fn">true</span>,
+}</div>
+    <div class="stats-row reveal">
+      <div class="stat"><div class="stat-n">1+</div><div class="stat-l">Years Exp.</div></div>
+      <div class="stat"><div class="stat-n">6+</div><div class="stat-l">Projects</div></div>
+      <div class="stat"><div class="stat-n">8.39</div><div class="stat-l">CGPA/10</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-tag reveal">02 — Experience</div>
+  <h2 class="section-title reveal">Where I've worked.</h2>
+  <div class="exp-grid">
+    <div class="exp-card reveal">
+      <div class="exp-company">Allied Analytics · Pune</div>
+      <div class="exp-role">Data Analyst</div>
+      <div class="exp-period">APR 2024 — JUN 2024</div>
+      <ul class="exp-bullets">
+        <li>Analyzed complex datasets to extract actionable insights, improving decision-making</li>
+        <li>Built data visualization dashboards to communicate findings to stakeholders</li>
+        <li>Performed data cleaning & statistical analysis using Python and SQL</li>
+        <li>Collaborated cross-functionally to identify KPIs and optimize workflows</li>
+      </ul>
+    </div>
+    <div class="exp-card reveal">
+      <div class="exp-company">Elite Softwares · Pune</div>
+      <div class="exp-role">Web Dev Intern</div>
+      <div class="exp-period">NOV 2023 — FEB 2024</div>
+      <ul class="exp-bullets">
+        <li>Designed responsive frontends with HTML5, CSS3, Bootstrap &amp; JavaScript</li>
+        <li>Built backend REST APIs with Python Django for client-server communication</li>
+        <li>Integrated MySQL databases with optimized data models and queries</li>
+        <li>Participated in full SDLC and code reviews with senior developers</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header">
+    <div>
+      <div class="section-tag reveal">03 — Key Projects</div>
+      <h2 class="section-title reveal" style="margin-bottom:0">Projects.</h2>
+    </div>
+  </div>
+  <div class="proj-grid" id="proj-grid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div>
+    <div class="section-tag reveal">04 — Expertise</div>
+    <h2 class="section-title reveal">Tech stack.</h2>
+    <p class="section-body reveal">My core tools — sharpened through real-world projects and professional training.</p>
+    <div class="skills-cats reveal" id="skills-container"></div>
+  </div>
+  <canvas id="skills-canvas"></canvas>
+</section>
+
+<div class="divider"></div>
+
+<!-- CERTS -->
+<section id="certs">
+  <div class="section-tag reveal">05 — Certifications</div>
+  <h2 class="section-title reveal">Learning never stops.</h2>
+  <div class="certs-grid">
+    <div class="cert-card reveal"><div class="cert-issuer">Mindscripts Tech </div><div class="cert-name">Java Full Stack Development — Professional Training</div><div class="cert-year">ISO certification with A+ grade
+    </div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">LinkedIn Learning</div><div class="cert-name">Text Classification for NLP using BERT (LLMs)</div><div class="cert-year">April 2024</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">LinkedIn Learning</div><div class="cert-name">AI Foundations: Neural Networks</div><div class="cert-year">2018</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">LinkedIn Learning</div><div class="cert-name">Introduction to Cloud Computing for IT Pros</div><div class="cert-year">2022</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">LinkedIn Learning</div><div class="cert-name">Learning Java 11</div><div class="cert-year">—</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">Coursera</div><div class="cert-name">What is Data Science?</div><div class="cert-year">—</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <canvas id="contact-canvas"></canvas>
+  <div class="contact-left">
+    <div class="section-tag reveal">06 — Contact</div>
+    <h2 class="section-title reveal">Let's build<br/>something<br/><span style="color:var(--cyan)">great.</span></h2>
+    <p class="section-body reveal">Open to full-time roles, freelance projects, and exciting collaborations. Based in Pune — available remotely worldwide.</p>
+    <div class="contact-links reveal">
+      <a href="mailto:mhatresuru74@gmail.com" class="c-link">Email</a>
+      <a href="https://linkedin.com" class="c-link">LinkedIn</a>
+      <a href="https://github.com" class="c-link">GitHub</a>
+      <a href="tel:+918975679067" class="c-link">Call</a>
+    </div>
+  </div>
+  <div class="contact-right reveal">
+    <div class="contact-form">
+      <div><label class="form-label">Your Name</label><input class="form-input" type="text" placeholder="Jane Smith"/></div>
+      <div><label class="form-label">Email</label><input class="form-input" type="email" placeholder="jane@company.com"/></div>
+      <div><label class="form-label">Message</label><textarea class="form-textarea" placeholder="Tell me about your project..."></textarea></div>
+      <button class="btn btn-primary btn-submit">Send Message →</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 — Sanika Mhatre · Pune, India</p>
+  <div class="footer-links">
+    <a href="https://github.com">GitHub</a>
+    <a href="https://linkedin.com">LinkedIn</a>
+    <a href="mailto:mhatresuru74@gmail.com">Email</a>
+  </div>
+  <p>Built with Three.js ✦</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ── HAMBURGER MENU ───────────────────────────────
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+  document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+});
+document.querySelectorAll('.m-link').forEach(a => {
+  a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+});
+
+// ── CURSOR (desktop only) ────────────────────────
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+if (window.matchMedia('(pointer: fine)').matches) {
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function animC(){
+    rx+=(mx-rx)*0.13; ry+=(my-ry)*0.13;
+    cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+    cursorRing.style.left=rx+'px'; cursorRing.style.top=ry+'px';
+    requestAnimationFrame(animC);
+  })();
+}
+
+// ── THREE HELPER ─────────────────────────────────
+function mkR(canvas){
+  const r=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,2));
+  return r;
+}
+
+const isLowPower = window.matchMedia('(max-width: 768px)').matches;
+
+// ── HERO ─────────────────────────────────────────
+(function(){
+  const canvas=document.getElementById('hero-canvas');
+  const renderer=mkR(canvas);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(55,1,0.1,100);
+  camera.position.z=7;
+  const colors=[0x00e5ff,0x8b5cf6,0xf43f8e,0x00ff9d];
+  const shapeCount = isLowPower ? 8 : 18;
+  const shapes=[];
+  for(let i=0;i<shapeCount;i++){
+    const s=0.06+Math.random()*0.2;
+    const gArr=[new THREE.BoxGeometry(s,s,s),new THREE.OctahedronGeometry(s*0.75,0),new THREE.TetrahedronGeometry(s*0.8,0)];
+    const m=new THREE.Mesh(gArr[Math.floor(Math.random()*3)],new THREE.MeshBasicMaterial({color:colors[Math.floor(Math.random()*4)],wireframe:true,transparent:true,opacity:0.4+Math.random()*0.35}));
+    m.position.set((Math.random()-0.5)*18,(Math.random()-0.5)*12,(Math.random()-0.5)*6);
+    m.userData={vy:(Math.random()-0.5)*0.004,rx:0.005+Math.random()*0.013,ry:0.005+Math.random()*0.012};
+    scene.add(m); shapes.push(m);
+  }
+  const pc=isLowPower?800:2200, pp=new Float32Array(pc*3);
+  for(let i=0;i<pc;i++){pp[i*3]=(Math.random()-0.5)*28;pp[i*3+1]=(Math.random()-0.5)*22;pp[i*3+2]=(Math.random()-0.5)*14;}
+  const pg=new THREE.BufferGeometry();
+  pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  scene.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0x1e1e3a,size:0.04})));
+  if(!isLowPower){
+    [[3.8,0x00e5ff,0.1,Math.PI/2.5],[3.0,0x8b5cf6,0.08,Math.PI/3.5]].forEach(([r,c,o,rx])=>{
+      const m=new THREE.Mesh(new THREE.TorusGeometry(r,0.01,4,300),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o}));
+      m.rotation.x=rx; scene.add(m);
+    });
+  }
+  let mouseX=0,mouseY=0;
+  document.addEventListener('mousemove',e=>{mouseX=(e.clientX/innerWidth-0.5)*2;mouseY=-(e.clientY/innerHeight-0.5)*2;});
+  function resize(){const sec=document.getElementById('hero');renderer.setSize(sec.offsetWidth,sec.offsetHeight);camera.aspect=sec.offsetWidth/sec.offsetHeight;camera.updateProjectionMatrix();}
+  resize(); addEventListener('resize',resize);
+  (function tick(){
+    requestAnimationFrame(tick);
+    shapes.forEach(m=>{m.rotation.x+=m.userData.rx;m.rotation.y+=m.userData.ry;m.position.y+=m.userData.vy;if(Math.abs(m.position.y)>8)m.userData.vy*=-1;});
+    if(!isLowPower){camera.position.x+=(mouseX*0.5-camera.position.x)*0.03;camera.position.y+=(mouseY*0.35-camera.position.y)*0.03;}
+    renderer.render(scene,camera);
+  })();
+})();
+
+// ── ABOUT ────────────────────────────────────────
+(function(){
+  const canvas=document.getElementById('about-canvas');
+  const renderer=mkR(canvas);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(50,1,0.1,100);
+  camera.position.z=4.5;
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.5,24,16),new THREE.MeshBasicMaterial({color:0x8b5cf6,wireframe:true,transparent:true,opacity:0.2})));
+  const ico=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),new THREE.MeshBasicMaterial({color:0x00e5ff,wireframe:true,transparent:true,opacity:0.5}));
+  scene.add(ico);
+  const orbData=[{r:1.9,c:0x00e5ff,s:0.5,t:0.2},{r:2.35,c:0xf43f8e,s:0.35,t:-0.6},{r:2.7,c:0x00ff9d,s:0.25,t:1.0}];
+  const orbs=orbData.map(d=>{
+    const m=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,8),new THREE.MeshBasicMaterial({color:d.c}));
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(d.r,0.005,4,200),new THREE.MeshBasicMaterial({color:0x1e1e3a}));
+    ring.rotation.x=d.t+Math.PI/2; scene.add(m,ring); return {...d,m};
+  });
+  function resize(){const el=canvas.parentElement;const w=Math.min(el.offsetWidth,500);renderer.setSize(w,w);}
+  resize(); addEventListener('resize',resize);
+  let t=0;
+  (function tick(){
+    requestAnimationFrame(tick);t+=0.007;
+    ico.rotation.y-=0.005;ico.rotation.x+=0.003;
+    scene.children[0].rotation.y+=0.003;
+    orbs.forEach(o=>{const a=t*o.s*6;o.m.position.x=Math.cos(a)*o.r;o.m.position.y=Math.sin(a)*o.r*Math.sin(o.t+Math.PI/2);o.m.position.z=Math.sin(a)*o.r*Math.cos(o.t);});
+    renderer.render(scene,camera);
+  })();
+})();
+
+// ── PROJECTS ─────────────────────────────────────
+// ↓↓↓ ONLY THIS SECTION WAS CHANGED — demo links added ↓↓↓
+const projData=[
+  {
+    tags:['Angular','Spring Boot','MySQL'],
+    name:'Vehicle Showroom',
+    desc:'Full-stack app for managing vehicle listings, customers & bookings with CRUD operations.',
+    c1:0x00e5ff, c2:0x8b5cf6,
+    demo: 'https://car-showroom-frontend.web.app/login' // no live demo — add your link here when ready
+  },
+  {
+    tags:['Angular','Firebase'],
+    name:'Food Ordering App',
+    desc:'Responsive food ordering frontend with shopping cart and Firebase Hosting.',
+    c1:0xf43f8e, c2:0x8b5cf6,
+    demo: 'https://food-order-app-5a0ba.web.app/'  // ← replace with your real Firebase URL
+  },
+  {
+    tags:['Angular','OpenWeather API','Firebase'],
+    name:'Weather App',
+    desc:'Real-time weather information with city-based search and OpenWeather API integration.',
+    c1:0x00ff9d, c2:0x00e5ff,
+    demo: 'https://weather-app-b8e36.web.app/'  // ← replace with your real Firebase URL
+  },
+ 
+  {
+    tags:['JSP','Hibernate','MySQL'],
+    name:'Library Management',
+    desc:'Library system with book CRUD, issue/return tracking and role-based access.',
+    c1:0x00e5ff, c2:0x00ff9d,
+    demo: null
+  },
+  {
+    tags:['IoT','Python','CV'],
+    name:'IoT Vigilant Guard',
+    desc:'Intelligent video surveillance with real-time threat detection. Published in IJSREM.',
+    c1:0xf43f8e, c2:0x00e5ff,
+    demo: null
+  },
+];
+
+const gridEl=document.getElementById('proj-grid');
+projData.forEach((p,i)=>{
+  const card=document.createElement('div'); card.className='proj-card';
+  const cv=document.createElement('canvas'); cv.className='proj-canvas';
+
+  const demoBtn = p.demo ? `
+    <a href="${p.demo}" target="_blank" rel="noopener noreferrer" class="proj-demo">
+      <svg viewBox="0 0 12 12"><path d="M1 6h10M6 1l5 5-5 5"/></svg>
+      Live Demo
+    </a>` : '';
+
+  card.innerHTML=`
+    <div class="proj-num">0${i+1}</div>
+    <div class="proj-overlay">
+      <div class="proj-stack">${p.tags.map(t=>`<span class="proj-tag">${t}</span>`).join('')}</div>
+      <div class="proj-name">${p.name}</div>
+      <div class="proj-desc">${p.desc}</div>
+      ${demoBtn}
+    </div>`;
+  card.insertBefore(cv,card.firstChild);
+  gridEl.appendChild(card);
+
+  const renderer=mkR(cv);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(55,1,0.1,100);
+  camera.position.z=3.5;
+  const geoList=[
+    new THREE.TorusKnotGeometry(0.7,0.22,100,14,2,3),
+    new THREE.IcosahedronGeometry(0.9,1),
+    new THREE.OctahedronGeometry(0.88,0),
+    new THREE.DodecahedronGeometry(0.8,0),
+    new THREE.TorusGeometry(0.72,0.26,14,50),
+    new THREE.ConeGeometry(0.6,1.2,8),
+  ];
+  const main=new THREE.Mesh(geoList[i],new THREE.MeshBasicMaterial({color:p.c1,wireframe:true,transparent:true,opacity:0.7}));
+  const outer=new THREE.Mesh(geoList[(i+2)%6],new THREE.MeshBasicMaterial({color:p.c2,wireframe:true,transparent:true,opacity:0.14}));
+  outer.scale.setScalar(1.6); scene.add(main,outer);
+  function resize(){renderer.setSize(card.offsetWidth,card.offsetHeight);camera.aspect=card.offsetWidth/card.offsetHeight;camera.updateProjectionMatrix();}
+  resize(); addEventListener('resize',resize);
+  let hov=false,spd=0.007;
+  card.addEventListener('mouseenter',()=>hov=true);
+  card.addEventListener('mouseleave',()=>hov=false);
+  card.addEventListener('touchstart',()=>hov=true,{passive:true});
+  card.addEventListener('touchend',()=>hov=false,{passive:true});
+  (function tick(){
+    requestAnimationFrame(tick);
+    spd+=((hov?0.025:0.007)-spd)*0.07;
+    main.rotation.x+=spd*0.65;main.rotation.y+=spd;
+    outer.rotation.x-=spd*0.3;outer.rotation.y-=spd*0.45;
+    renderer.render(scene,camera);
+  })();
+});
+
+// ── SKILLS ───────────────────────────────────────
+const skillsData=[
+  {cat:'Frontend',items:[{name:'Angular / TypeScript',pct:90},{name:'React / JavaScript',pct:82},{name:'HTML5 / CSS3',pct:92},{name:'Three.js',pct:78}]},
+  {cat:'Backend & Databases',items:[{name:'Java / Spring Boot',pct:88},{name:'Python / Django',pct:80},{name:'MySQL / SQL',pct:85}]},
+  {cat:'ML & Other',items:[{name:'BERT / NLP',pct:72},{name:'Git / Maven',pct:86},{name:'REST APIs',pct:88}]},
+];
+const sc=document.getElementById('skills-container');
+const fills=[];
+skillsData.forEach(cat=>{
+  const catEl=document.createElement('div');
+  catEl.innerHTML=`<div class="skill-cat-title">${cat.cat}</div>`;
+  const barsEl=document.createElement('div'); barsEl.className='skill-bars';
+  cat.items.forEach(s=>{
+    const row=document.createElement('div'); row.className='skill-row';
+    row.innerHTML=`<span class="skill-name">${s.name}</span><div class="skill-track"><div class="skill-fill" data-pct="${s.pct}"></div></div><span class="skill-pct">${s.pct}%</span>`;
+    barsEl.appendChild(row); fills.push(row.querySelector('.skill-fill'));
+  });
+  catEl.appendChild(barsEl); sc.appendChild(catEl);
+});
+new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting) fills.forEach(f=>f.style.width=f.dataset.pct+'%');
+},{threshold:0.15}).observe(document.getElementById('skills'));
+
+// Skills 3D
+(function(){
+  const canvas=document.getElementById('skills-canvas');
+  const renderer=mkR(canvas);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(50,1,0.1,100);
+  camera.position.z=5.5;
+  const tColors=[0x00e5ff,0x8b5cf6,0xf43f8e,0x00ff9d,0x00e5ff,0x8b5cf6,0xf43f8e,0x00ff9d,0x00e5ff];
+  const tGeos=[
+    new THREE.BoxGeometry(0.5,0.5,0.5),new THREE.OctahedronGeometry(0.38,0),new THREE.TetrahedronGeometry(0.42,0),
+    new THREE.IcosahedronGeometry(0.38,0),new THREE.DodecahedronGeometry(0.36,0),new THREE.SphereGeometry(0.3,8,8),
+    new THREE.ConeGeometry(0.3,0.65,6),new THREE.TorusGeometry(0.28,0.1,8,30),new THREE.OctahedronGeometry(0.36,0),
+  ];
+  const meshes=tGeos.map((g,i)=>{
+    const angle=(i/tGeos.length)*Math.PI*2;
+    const r=[2.2,1.3,3.0][i%3];
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:tColors[i],wireframe:true,transparent:true,opacity:0.6}));
+    m.position.set(Math.cos(angle)*r,Math.sin(angle)*r,(Math.random()-0.5)*1.2);
+    m.userData={baseAngle:angle,r,speed:0.003+Math.random()*0.005};
+    scene.add(m); return m;
+  });
+  const lv=[];
+  for(let i=0;i<meshes.length;i++) for(let j=i+1;j<meshes.length;j++) if(Math.random()>0.45){lv.push(meshes[i].position.x,meshes[i].position.y,0,meshes[j].position.x,meshes[j].position.y,0);}
+  const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(lv),3));
+  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x1e1e3a})));
+  function resize(){const el=canvas.parentElement;const w=Math.min(el.offsetWidth,500);renderer.setSize(w,w);}
+  resize(); addEventListener('resize',resize);
+  let t=0;
+  (function tick(){
+    requestAnimationFrame(tick);t+=0.007;
+    meshes.forEach(m=>{m.rotation.x+=m.userData.speed;m.rotation.y+=m.userData.speed*0.7;m.position.y+=Math.sin(t+m.userData.baseAngle)*0.003;});
+    renderer.render(scene,camera);
+  })();
+})();
+
+// ── CONTACT BG ───────────────────────────────────
+(function(){
+  const canvas=document.getElementById('contact-canvas');
+  const renderer=mkR(canvas);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(60,1,0.1,100);
+  camera.position.z=7;
+  const colors=[0x00e5ff,0x8b5cf6,0xf43f8e,0x00ff9d];
+  const count = isLowPower ? 30 : 70;
+  for(let i=0;i<count;i++){
+    const s=0.04+Math.random()*0.1;
+    const m=new THREE.Mesh(new THREE.OctahedronGeometry(s,0),new THREE.MeshBasicMaterial({color:colors[Math.floor(Math.random()*4)],transparent:true,opacity:0.12+Math.random()*0.2}));
+    m.position.set((Math.random()-0.5)*22,(Math.random()-0.5)*16,(Math.random()-0.5)*8);
+    m.userData={vy:(Math.random()-0.5)*0.006,rx:(Math.random()-0.5)*0.01};
+    scene.add(m);
+  }
+  function resize(){const sec=document.getElementById('contact');renderer.setSize(sec.offsetWidth,sec.offsetHeight);camera.aspect=sec.offsetWidth/sec.offsetHeight;camera.updateProjectionMatrix();}
+  resize(); addEventListener('resize',resize);
+  (function tick(){
+    requestAnimationFrame(tick);
+    scene.children.forEach(m=>{if(m.isMesh){m.rotation.x+=m.userData.rx;m.position.y+=m.userData.vy;if(Math.abs(m.position.y)>10)m.userData.vy*=-1;}});
+    renderer.render(scene,camera);
+  })();
+})();
+
+// ── SCROLL REVEAL ────────────────────────────────
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});
+},{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+</script>
+</body>
+</html>
